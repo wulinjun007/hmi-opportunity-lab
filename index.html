@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产业低效痛苦 · 交互与 HMI 的真正主场</title>
+<meta name="description" content="一份可核验的研究工作台：未来十年值钱的机会、分层 AI 工作流、20 个 GitHub 自动化项目、风险与思维模型审查。">
+<style>
+:root{
+  --ink:#0d1013; --ink-2:#14191e; --ink-3:#1c232a;
+  --paper:#f4f1ea; --paper-2:#e9e4d9;
+  --line:rgba(255,255,255,.10); --line-dark:rgba(13,16,19,.16);
+  --fg:#eef1f2; --fg-2:#a9b2b8; --fg-dark:#1a1f24; --fg-dark-2:#4d565e;
+  --amber:#d59a4e; --amber-deep:#8a5a1c; --amber-soft:rgba(213,154,78,.14);
+  --teal:#6fb3a8; --red:#d9776b; --green:#7fb98a; --green-deep:#2e6b42;
+  --green-bright:#9ed0a8; --red-bright:#e89a90; --amber-soft:rgba(213,154,78,.14);
+  --radius:14px; --max:1180px;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+section.light{--amber:var(--amber-deep);--green:var(--green-deep);--red:#b03a2e}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:72px}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+.kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);font-weight:600}
+h1,h2,h3,h4{line-height:1.2;margin:0;font-weight:600;letter-spacing:-.02em}
+h1{font-size:clamp(40px,6vw,78px)}
+h2{font-size:clamp(28px,3.6vw,46px)}
+h3{font-size:20px}
+p{margin:0 0 1em}
+section{padding:84px 0;border-top:1px solid var(--line)}
+section.light{background:var(--paper);color:var(--fg-dark);border-top:0}
+section.light .kicker{color:#9a6425}
+section.light .muted{color:var(--fg-dark-2)}
+.muted{color:var(--fg-2)}
+.rule{height:1px;background:var(--line);margin:40px 0}
+.light .rule{background:var(--line-dark)}
+
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--amber);width:0;z-index:60}
+nav{position:sticky;top:0;z-index:50;background:rgba(13,16,19,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+nav .brand{font-weight:600;letter-spacing:-.01em;font-size:14px}
+nav .brand span{color:var(--amber)}
+nav .links{display:flex;gap:20px;font-size:13px;color:var(--fg-2);overflow-x:auto;white-space:nowrap}
+nav .links a:hover{color:var(--fg)}
+
+/* hero */
+.hero{position:relative;min-height:92vh;display:flex;align-items:flex-end;padding:120px 0 80px;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;filter:saturate(.7) contrast(1.05)}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,16,19,.35) 0%,rgba(13,16,19,.65) 45%,var(--ink) 100%)}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{max-width:900px;margin:18px 0 24px}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero .lede{max-width:650px;font-size:18px;color:#cdd4d8}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;color:var(--fg-2);background:rgba(255,255,255,.03)}
+.chip b{color:var(--fg);font-weight:500}
+.chip.amber{border-color:rgba(213,154,78,.4);color:var(--amber);background:var(--amber-soft)}
+.scroll-hint{margin-top:44px;font-size:12px;color:var(--fg-2);letter-spacing:.08em}
+.scroll-hint span{display:inline-block;width:1px;height:28px;background:var(--amber);vertical-align:middle;margin-left:10px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+
+/* generic grid */
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.light .card{background:#fff;border-color:var(--line-dark)}
+.card h3{margin-bottom:12px}
+.card .num{font-family:var(--mono);font-size:12px;color:var(--amber);margin-bottom:10px}
+.tag{display:inline-block;font-size:11px;padding:3px 9px;border-radius:6px;background:var(--amber-soft);color:var(--amber);margin:2px 4px 2px 0}
+.tag.gray{background:rgba(255,255,255,.06);color:var(--fg-2)}
+.light .tag.gray{background:rgba(0,0,0,.05);color:var(--fg-dark-2)}
+
+/* expert four questions */
+.qblock{border-left:2px solid var(--amber);padding-left:22px;margin:0 0 34px}
+.qblock h3{font-size:17px;margin-bottom:8px}
+.qblock ul{margin:8px 0 0;padding-left:20px;color:var(--fg-2)}
+.light .qblock{border-color:#9a6425}
+.light .qblock ul{color:var(--fg-dark-2)}
+
+/* tier cards */
+.tier{position:relative;overflow:hidden}
+.tier:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber);opacity:.8}
+.tier .salary{font-family:var(--mono);font-size:13px;color:var(--amber);margin-bottom:6px}
+.tier .role{font-size:13px;color:var(--fg-2);margin-bottom:14px}
+.tier dl{margin:0;font-size:13px}
+.tier dt{color:var(--fg-2);margin-top:10px;font-size:12px;letter-spacing:.04em}
+.tier dd{margin:2px 0 0}
+.tier .note{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--fg-2)}
+
+/* table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:820px}
+th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2);background:var(--ink-3);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(255,255,255,.025)}
+.light table{min-width:820px}
+.light th{background:var(--paper-2);color:var(--fg-dark-2)}
+.light td{border-color:var(--line-dark)}
+.rank{font-family:var(--mono);color:var(--amber);font-size:12px}
+.score{font-family:var(--mono);font-weight:600}
+.bar{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:6px;overflow:hidden}
+.light .bar{background:rgba(0,0,0,.1)}
+.bar i{display:block;height:100%;background:var(--amber)}
+
+/* filters */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 20px}
+.filters button{background:transparent;border:1px solid var(--line);color:var(--fg-2);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:12px}
+.filters button.on{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+
+/* project cards */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:980px){.projects{grid-template-columns:1fr}}
+.proj{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:border-color .2s ease,transform .2s ease}
+.proj:hover{border-color:rgba(213,154,78,.45);transform:translateY(-2px)}
+.proj .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.proj .name{font-size:17px;font-weight:600}
+.proj .meta{font-size:11px;color:var(--fg-2);font-family:var(--mono);margin-top:4px}
+.proj .badge{font-size:11px;padding:4px 8px;border-radius:6px;background:var(--amber-soft);color:var(--amber);white-space:nowrap}
+.proj .badge.ok{background:rgba(127,185,138,.16);color:var(--green-bright)}
+.proj .badge.warn{background:rgba(217,119,107,.16);color:var(--red-bright)}
+.proj .desc{font-size:13px;color:var(--fg-2);margin:14px 0}
+.proj .kv{display:grid;grid-template-columns:82px 1fr;gap:6px 10px;font-size:12px;margin:12px 0}
+.proj .kv span:first-child{color:var(--fg-2)}
+.flow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:16px 0;padding:14px;background:rgba(255,255,255,.025);border-radius:10px;border:1px solid var(--line)}
+.flow .node{font-size:11px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--ink-3);white-space:nowrap}
+.flow .arw{color:var(--amber);font-size:12px}
+.proj .borrow{font-size:12px;padding:12px;background:var(--amber-soft);border-left:2px solid var(--amber);border-radius:0 8px 8px 0;margin-top:12px}
+.proj .src{font-size:11px;color:var(--fg-2);margin-top:12px;word-break:break-all}
+.proj .src a{color:var(--amber);border-bottom:1px dotted rgba(213,154,78,.5)}
+.copy{background:transparent;border:1px solid var(--line);color:var(--fg);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px;margin-top:12px}
+.copy:hover{border-color:var(--amber);color:var(--amber)}
+.copy.ok{border-color:var(--green);color:var(--green)}
+.copy.fail{border-color:var(--red);color:var(--red)}
+code{font-family:var(--mono);font-size:12px;background:var(--ink-3);padding:2px 6px;border-radius:4px;color:#e8dcc8}
+
+/* stepper */
+.stepper{display:grid;grid-template-columns:220px 1fr;gap:24px;margin-top:30px}
+@media(max-width:820px){.stepper{grid-template-columns:1fr}}
+.tabs{display:flex;flex-direction:column;gap:8px}
+.tabs button{text-align:left;background:var(--ink-2);border:1px solid var(--line);color:var(--fg-2);padding:14px 16px;border-radius:10px;cursor:pointer;font-size:13px}
+.tabs button.on{border-color:var(--amber);color:var(--fg);background:var(--amber-soft)}
+.tabs small{display:block;color:var(--fg-2);font-size:11px;margin-top:4px}
+.stage{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.stage h3{margin-bottom:6px}
+.stage .desc{color:var(--fg-2);font-size:13px;margin-bottom:22px}
+.ssteps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.sstep{padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-size:12px;color:var(--fg-2);background:var(--ink-3)}
+.sstep.active{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.sstep.done{border-color:rgba(127,185,138,.5);color:var(--green)}
+.state{font-family:var(--mono);font-size:12px;color:var(--amber);margin-bottom:10px}
+.outbox{border:1px dashed var(--line);border-radius:10px;padding:16px;font-size:13px;color:var(--fg-2);min-height:80px}
+
+/* callout */
+.callout{border:1px solid rgba(213,154,78,.35);background:var(--amber-soft);border-radius:var(--radius);padding:24px;margin:28px 0}
+.light .callout{background:#f6efe2;border-color:rgba(154,100,37,.3)}
+.callout strong{color:var(--amber)}
+.light .callout strong{color:#9a6425}
+
+/* accordion */
+details{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--ink-2)}
+.light details{background:#fff;border-color:var(--line-dark)}
+summary{cursor:pointer;padding:16px 18px;font-size:14px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--amber);font-family:var(--mono)}
+details[open] summary:after{content:"−"}
+details .body{padding:0 18px 18px;font-size:13px;color:var(--fg-2)}
+.light details .body{color:var(--fg-dark-2)}
+details .body b{color:var(--fg)}
+.light details .body b{color:var(--fg-dark)}
+
+/* numbers row */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:32px 0}
+.metrics div{background:var(--ink-2);padding:20px}
+.metrics .v{font-family:var(--mono);font-size:26px;color:var(--amber);margin-bottom:4px}
+section.light .metrics .v{color:var(--amber-deep)}
+.metrics .l{font-size:12px;color:var(--fg-2)}
+
+/* image strip */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+@media(max-width:820px){.strip{grid-template-columns:1fr}}
+.strip figure{margin:0}
+.strip img{width:100%;height:220px;object-fit:cover;border-radius:10px;filter:saturate(.8)}
+.strip figcaption{font-size:11px;color:var(--fg-2);margin-top:8px}
+
+/*footer*/
+footer{border-top:1px solid var(--line);padding:50px 0 70px;font-size:12px;color:var(--fg-2)}
+footer a{border-bottom:1px dotted var(--fg-2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav>
+  <div class="wrap">
+    <div class="brand">低效痛苦 <span>/</span> HMI 主场</div>
+    <div class="links">
+      <a href="#standard">研究标准</a>
+      <a href="#tiers">分层 AI</a>
+      <a href="#repos">20 项目</a>
+      <a href="#branch">分支演示</a>
+      <a href="#trials">试跑指令</a>
+      <a href="#analysis">第一性原理</a>
+      <a href="#risks">风险</a>
+      <a href="#models">思维模型</a>
+      <a href="#deai">去 AI 味</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <img class="bg" src="assets/cockpit-concept.jpg" alt="概念视觉：夜间座舱中的实体控制与克制显示">
+  <div class="wrap">
+    <div class="kicker">未来十年 · 第三类机会 · 可核验版本</div>
+    <h1>设备难用、系统复杂、人机不友好，<br>不是抱怨，是<em>可以按证据计价</em>的工作。</h1>
+    <p class="lede">不谈“AI 很火、HMI 有前景”。这里把产业低效拆成可数的认知负荷、误触、返工、验证成本与量产约束，再说明谁能把安全、交互、自动验证和人工复核接成一条能追溯的线。</p>
+    <div class="chips">
+      <span class="chip amber">检索日期 <b>2026-12-14</b></span>
+      <span class="chip">证据状态 <b>源码/文档可见 · 本地实测待复现</b></span>
+      <span class="chip">样题 <b>脱敏座舱方案安全与效率评审</b></span>
+      <span class="chip">项目 <b>20 个活跃仓库</b></span>
+    </div>
+    <div class="scroll-hint">向下阅读 <span></span></div>
+  </div>
+</header>
+
+<section id="standard">
+  <div class="wrap">
+    <div class="kicker">01 / 研究标准</div>
+    <h2>先定义“什么算可信”，再重写需求</h2>
+    <p class="muted" style="max-width:760px;margin-top:16px">专家与内容整理者的差别，不在于写得更长，而在于多做四件你没要求、但决定结论真假的事。</p>
+
+    <div class="grid g2" style="margin-top:38px">
+      <div class="qblock">
+        <h3>1. 顶尖专家会额外做什么</h3>
+        <ul>
+          <li>先把“低效痛苦”改成可证伪指标：分心时长、误触率、返工轮次、验证覆盖率、量产约束违反数。</li>
+          <li>区分评级与法律：Euro NCAP 2026 是安全评级协议，不是强制法规；GB 47955—2026 才是强制性国标。</li>
+          <li>主动找反证：哪些“触控更高级”的产品在评级里失分，哪些法规条款直接约束人机交互与用户培训。</li>
+          <li>做失败模式推演：超时、幻觉、人工退回、断点续跑、重复执行，而不是只看成功 Demo。</li>
+        </ul>
+      </div>
+      <div class="qblock">
+        <h3>2. 专家先看的原始素材</h3>
+        <ul>
+          <li>强制性标准原文、Euro NCAP 协议与车型评分页、WP.29 UN R171 原文。</li>
+          <li>仓库源码、LICENSE、默认分支提交、issues 与 release，而不是二手“工具对比表”。</li>
+          <li>真实运行日志、执行记录、检查点结构、人工审批节点。</li>
+          <li>一手车型/工业 HMI 评测、事故与分心研究、量产流程约束文档。</li>
+        </ul>
+      </div>
+      <div class="qblock">
+        <h3>3. 方法与工具</h3>
+        <ul>
+          <li>第一性原理拆约束；系统思维画反馈回路；概率思维给胜率与期望值。</li>
+          <li>第一手抓取 + 版本锁定 + 交叉核验；Eval 集先定义再生成。</li>
+          <li>GitHub API 元数据、稀疏检出源码、官方文档、状态机/检查点机制。</li>
+          <li>对抗式思辨：让模型攻击方案，再让它给反方论据与失效推演。</li>
+        </ul>
+      </div>
+      <div class="qblock">
+        <h3>4. 客观依据从哪来</h3>
+        <ul>
+          <li>可复现的输入、评分维度、通过标准、执行日志与版本号。</li>
+          <li>同一份脱敏样本跑单模型基线，再跑本地/远程、交接、超时与退回。</li>
+          <li>法规原文与评级原文可追溯；Stars 只作同分参考，不作正确性证明。</li>
+          <li>未实测项明确写“待复现”，不把“文档可见”写成“已通过”。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>重写后的需求（替代原始提问）</strong>
+      <p style="margin:10px 0 0">围绕“解决产业低效痛苦”这一机会，建立一套可验证的研究与交付方法：① 以法规、评级、源码、运行数据等一手材料为证据源，先定义低效的可测量指标与失败条件；② 说明交互/HMI/UX 如何在安全约束、认知负荷、误操作、返工成本上产生可计价价值；③ 用统一脱敏样题检验 20 个 GitHub 工作流项目的适配度、本地远程协同、追踪恢复与维护许可；④ 输出分层 AI 使用方式、可执行工作流、试跑指令、风险清单与思维模型审查；⑤ 所有结论标注证据等级，未执行项不得标为通过。</p>
+    </div>
+  </div>
+</section>
+
+<section id="tiers">
+  <div class="wrap">
+    <div class="kicker">02 / 分层 AI 价值</div>
+    <h2>高薪分水岭不是 prompt，是裁判权</h2>
+    <p class="muted" style="max-width:760px;margin-top:16px">同一件事：普通用户把 AI 当问答工具；高手让 AI 搭建验证闭环、自动跑实验、做对抗式思辨；顶层用 AI 分配算力、资本、人才并下注路线。</p>
+
+    <div class="grid g4" style="margin-top:36px">
+      <div class="card tier">
+        <div class="salary">30w–80w</div>
+        <h3>效率放大器</h3>
+        <div class="role">成熟算法 / 应用 / 资深产品 / HMI 与游戏 AI 交互</div>
+        <dl>
+          <dt>AI 的角色</dt><dd>原型代码、调试、文献摘要、基线方案、测试用例、PRD 初稿</dd>
+          <dt>人的核心工作</dt><dd>定框架、全量审核、埋 case、排坑、落地风险</dd>
+        </dl>
+        <div class="note">误区：把 AI 直接出的方案当最终方案，缺少验证与边界校验。</div>
+      </div>
+      <div class="card tier">
+        <div class="salary">100w–300w</div>
+        <h3>自动化实验台</h3>
+        <div class="role">核心算法 / 模型训练 / 高级研究员 / 垂直负责人</div>
+        <dl>
+          <dt>AI 的角色</dt><dd>自动拉论文、复现、Ablation、指标采集、LLM-as-judge 打分</dd>
+          <dt>人的核心工作</dt><dd>选方向、设计假设、解读失败、判断算力投向</dd>
+        </dl>
+        <div class="note">价值：稳定产出可复现结果，而不是一次漂亮 Demo。</div>
+      </div>
+      <div class="card tier">
+        <div class="salary">500w–千万</div>
+        <h3>假设生成器 + 红队</h3>
+        <div class="role">顶尖研究员 / 技术负责人 / 首席科学家</div>
+        <dl>
+          <dt>AI 的角色</dt><dd>新 Benchmark 草案、多模型互审、自改进闭环、失效路径推演</dd>
+          <dt>人的核心工作</dt><dd>定义问题、设计评估范式、争取算力、叫停错误路线</dd>
+        </dl>
+        <div class="note">报酬大头是股权与长期激励：公司赌的是路线判断。</div>
+      </div>
+      <div class="card tier">
+        <div class="salary">上亿级</div>
+        <h3>决策沙盘</h3>
+        <div class="role">基座负责人 / 实验室创始人 / 路线操盘人 · 全球数百人</div>
+        <dl>
+          <dt>AI 的角色</dt><dd>多路线概率分布、情景模拟、反方论点、风险压力测试</dd>
+          <dt>人的核心工作</dt><dd>承担不对称下注：算力、人才、资本的机会成本</dd>
+        </dl>
+        <div class="note">AI 不替他下注；价值来自“路线决策权”的期权对价。</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>你现在的迁移路径</strong>
+      <p style="margin:10px 0 0">不要停在“帮我写方案/画流程图”。给 HMI 评审写一套裁判标准（认知负荷、误触概率、紧急场景容错、分心风险、法规符合性），让 AI 批量生成候选后自动打分，再由你校准裁判。每次让它站对立面攻击你的假设。你的护城河从“会画界面”变成“能定义评价标准并控制验证回路”。</p>
+    </div>
+  </div>
+</section>
+
+<section id="repos" class="light">
+  <div class="wrap">
+    <div class="kicker">03 / GitHub 工作流核验</div>
+    <h2>20 个项目，按业务任务排名</h2>
+    <p class="muted" style="max-width:820px;margin-top:16px">统一样题：对一份脱敏座舱交互方案做安全与效率评审。输入＝需求、交互说明和约束；交付物＝问题清单、证据引用、修复建议与回归报告；通过标准＝每条问题可追溯、超时可恢复、人工退回不重复执行。</p>
+
+    <div class="metrics">
+      <div><div class="v">20</div><div class="l">活跃仓库（均非归档）</div></div>
+      <div><div class="v">40/30/20/10</div><div class="l">适配 / 协同 / 恢复 / 维护</div></div>
+      <div><div class="v">2026-12-14</div><div class="l">元数据检索日期</div></div>
+      <div><div class="v">0</div><div class="l">本次真实模型调用次数</div></div>
+    </div>
+
+    <div class="callout">
+      <strong>证据边界 · 先读懂等级再看排名</strong>
+      <p style="margin:10px 0 0">本页每条结论都带证据等级，请勿混读：</p>
+      <ul style="margin:8px 0 0;padding-left:20px;font-size:13px;color:var(--fg-2)">
+        <li><b style="color:var(--green)">实测通过</b>：本环境真实运行并留下日志 —— 本次为 0 项。</li>
+        <li><b style="color:var(--amber)">源码/文档可见</b>：仓库元数据、源码或官方文档可核，但未运行。</li>
+        <li><b style="color:var(--red)">待复现</b>：需要模型凭证或本地服务，页面只给复现步骤。</li>
+      </ul>
+      <p style="margin:12px 0 0">本地 <code>3080</code> 端口无可用模型、Docker 服务未运行，因此没有任何“实测通过”的结论。Stars 只作同分参考，不作正确性证明。</p>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="on" data-f="all">全部 20</button>
+      <button data-f="top">前 3 名</button>
+      <button data-f="runtime">运行时/恢复强</button>
+      <button data-f="client">本地客户端</button>
+      <button data-f="agent">多智能体</button>
+    </div>
+
+    <div class="projects" id="projects"></div>
+
+    <div class="rule"></div>
+    <div class="kicker">排名总表</div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th>#</th><th>项目</th><th>适配 40</th><th>协同 30</th><th>恢复 20</th><th>维护 10</th><th>总分</th><th>状态</th></tr></thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:12px">Stars 未参与打分，只作同分参考。许可证 NOASSERTION 表示 GitHub 未映射为标准 SPDX，不代表无许可，采用前仍需读 LICENSE 原文。</p>
+  </div>
+</section>
+
+<section id="branch">
+  <div class="wrap">
+    <div class="kicker">04 / 分支演示</div>
+    <h2>正常、超时、退回：三条路径都留痕</h2>
+    <p class="muted" style="max-width:760px;margin-top:16px">点击切换。状态图是依据 LangGraph 检查点文档与 n8n 执行机制重绘的机制示意，不是产品截图。</p>
+    <div class="stepper">
+      <div class="tabs" id="branchTabs">
+        <button class="on" data-b="normal">正常执行<small>生成 → 评审 → 交付</small></button>
+        <button data-b="timeout">模型超时<small>保留断点 → 从断点续跑</small></button>
+        <button data-b="rollback">人工退回<small>撤销该步 → 重跑并去重</small></button>
+      </div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </div>
+</section>
+
+<section id="trials" class="light">
+  <div class="wrap">
+    <div class="kicker">05 / 试跑指令</div>
+    <h2>同一份样本，先基线再分支</h2>
+    <div class="grid g2" style="margin-top:30px">
+      <div class="card">
+        <h3>脱敏样本输入</h3>
+        <p style="font-size:13px">一份座舱 HMI 交互说明：包含驾驶模式切换、告警确认、空调与导航入口，约束为“行驶中基础控制必须物理可达，告警确认不超过两次操作”。需求中不出现品牌与真实道路数据。</p>
+        <div class="tag gray">交付物：问题清单</div><div class="tag gray">证据引用</div><div class="tag gray">修复建议</div><div class="tag gray">回归报告</div>
+      </div>
+      <div class="card">
+        <h3>通过标准</h3>
+        <p style="font-size:13px">① 每条问题能追溯到输入条款或标准编号；② 单模型基线与本地/远程调用分别记录模型名、耗时、人工修改；③ 超时后 checkpoint 可读，已完成节点不重跑；④ 人工退回后产物仍在，版本号递增不覆盖；⑤ 未验证项写清复现步骤。</p>
+        <div class="tag">不得把“文档可见”标为实测通过</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:28px">
+      <table>
+        <thead><tr><th>名次</th><th>可复制指令</th><th>输入 → 动作 → 通过条件</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr><td class="rank">01</td><td><code>pip install langgraph langchain-core &amp;&amp; python review_graph.py --sample sample.json --thread t1</code></td><td>样本 JSON → 编译带 checkpointer 的图 → t1 可查看 checkpoint，中断可续跑</td><td>待复现</td></tr>
+          <tr><td class="rank">02</td><td><code>npx n8n import:workflow --input=hmi-review.json &amp;&amp; npx n8n start</code></td><td>工作流 JSON → 执行评审流 → 执行记录可查，失败节点可 manually retry</td><td>待复现</td></tr>
+          <tr><td class="rank">03</td><td><code>pip install langflow &amp;&amp; langflow run --host 127.0.0.1</code></td><td>导入 flow → 配置本地/远程模型 → 节点日志可见，产物落盘</td><td>待复现</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>最值得移植的一项机制</strong>
+      <p style="margin:10px 0 0">LangGraph 的“检查点 + 显式节点状态 + 人工审批节点”。它直接对应样题里的三件事：失败不丢上下文、人工退回只撤销目标节点、每次交付都有 thread_id 可追溯。若系统进入生产级长任务，再用 Temporal 的 durable execution 做更强保证。</p>
+    </div>
+  </div>
+</section>
+
+<section id="analysis">
+  <div class="wrap">
+    <div class="kicker">06 / 第一性原理核对</div>
+    <h2>七问与 100 倍方案</h2>
+
+    <div class="grid g2" style="margin-top:32px">
+      <div class="card">
+        <div class="num">Q1–Q2</div>
+        <h3>惯例 vs 真理 / 基础单元</h3>
+        <p style="font-size:13px">“大屏替代实体键”是行业惯例，不是安全真理：Euro NCAP 2026 把转向灯、雨刷、双闪、喇叭、eCall 明确为应直接物理输入，Audi Q7 驾驶控制 100%、整体 90%，XPENG X9 主驾控制仅 20%。基础单元是“一次交互决策 + 一次验证 + 一次留痕”；成本在返工与验证，溢价在把法规约束提前写进设计评审。</p>
+      </div>
+      <div class="card">
+        <div class="num">Q3–Q4</div>
+        <h3>需求归属 / 规模后是否成立</h3>
+        <p style="font-size:13px">需求属于驾驶人与监管，不属于“炫技屏幕”。原始问题——基础控制难以盲操、状态反馈不清——仍然存在，可直接删掉的是无证据的装饰性动效与菜单层级。规模越大，问题越成立：GB 47955—2026 于 2027-01-01 实施，渗透率已高，量产一致性成本会放大早期定义错误。</p>
+      </div>
+      <div class="card">
+        <div class="num">Q5</div>
+        <h3>护城河</h3>
+        <p style="font-size:13px">静态作品集会被抄；迭代与整套交付能力难抄。对手能抄你的图，抄不走“约束清单 → Eval → 生成候选 → 自动打分 → 人工校准 → 回归报告”的闭环，也抄不走你从游戏交互迁移来的动效状态机与 3D 表现能力。</p>
+      </div>
+      <div class="card">
+        <div class="num">Q6–Q7</div>
+        <h3>价值、坏消息、冗余</h3>
+        <p style="font-size:13px">目标不只是赚钱，更是创造可减少分心与返工的价值。最坏结果：做完作品集仍只拿到边缘岗位；可接受，因为中间态也算进入汽车交互。不愿面对的坏消息：游戏背景被部分岗位视为非车企经验。先砍 30% 冗余：无来源的“行业洞察”、重复工具研究、只好看不动效驱动的页面装饰。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>结论 &amp; 行动</strong>
+      <p style="margin:10px 0 0">本月的唯一优先级：完成并投递 3 个 HMI 案例。每个案例必须包含约束条件、交互状态机、动效意图、验证记录。用“投递数量 + 面试反馈”替代“准备程度感觉”。</p>
+    </div>
+
+    <div class="rule"></div>
+    <div class="kicker">100 倍能力提升 · 只给方案，不改代码</div>
+    <h3 style="margin-top:14px">目标定义必须先说清</h3>
+    <p class="muted">“提升 100 倍”若指端到端用户体验，通常不成立；若指单位成本下的自动化吞吐——例如同一评审任务的人工介入次数或重复执行次数——则可以用架构手段逼近。以下基于静态审阅，尚未取得运行时数据，因此收益为区间估计，验证方法必须先执行。</p>
+
+    <div class="grid g3" style="margin-top:28px">
+      <div class="card">
+        <div class="num">假设 A</div>
+        <h3>把提示词变成 Eval</h3>
+        <p style="font-size:13px">现状：每次输出靠人读。极限：没有裁判，生成再多也只能线性增加人工成本。方案：先写认知负荷、误触、法规符合性评分卡，用 LLM-as-judge 批量打分，人只校准失败样本。收益：评估吞吐 10–50×；验证：同一批 30 条候选，人工盲评与自动评分一致性 ≥ 0.8。</p>
+      </div>
+      <div class="card">
+        <div class="num">假设 B</div>
+        <h3>把会话变成可恢复状态机</h3>
+        <p style="font-size:13px">现状：超时/退回后从头跑。极限：重复执行让吞吐趋近于零。方案：显式节点 + checkpointer + 幂等键 + 人工审批门。收益：失败恢复成本降低 20–100×（视失败率）；验证：注入 3 次超时，统计重复执行的已完成节点数须为 0。</p>
+      </div>
+      <div class="card">
+        <div class="num">假设 C</div>
+        <h3>把工具切换变成任务路由</h3>
+        <p style="font-size:13px">现状：人肉切模型/切工具。极限：切换本身就是瓶颈。方案：AI Tool Router 按任务类型、成本、上下文与隐私边界选本地或远程模型，多智能体只做交接不做闲聊。收益：有效工作时间提升 3–8×；验证：记录每次选择的模型、理由、耗时、返工率，对照人工选择基线。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>验证顺序（不可跳步）</strong>
+      <p style="margin:10px 0 0">先跑单模型基线 → 再跑本地/远程调用 → 再跑智能体交接 → 最后注入超时与人工退回。每一步记录实际模型、结果、耗时和人工修改。没有这些数据，任何“100 倍”都只是修辞。</p>
+    </div>
+  </div>
+</section>
+
+<section id="risks">
+  <div class="wrap">
+    <div class="kicker">07 / 风险清单</div>
+    <h2>20 个会让转型失败的自欺方式</h2>
+    <p class="muted" style="max-width:760px;margin-top:16px">解法不是“想清楚”，而是把每条变成可执行的硬约束。</p>
+    <div id="risk-list" style="margin-top:28px"></div>
+  </div>
+</section>
+
+<section id="models" class="light">
+  <div class="wrap">
+    <div class="kicker">08 / 思维模型审查</div>
+    <h2>用 20 个模型核对网站方向</h2>
+    <p class="muted" style="max-width:820px;margin-top:16px">检查后的结论：用户给的 20 个模型覆盖了辩识、决策、激励与长期性，但对“执行回路、延迟、约束、信号噪声”覆盖不足。补充 4 个模型用于指导网站与工作流方向。</p>
+
+    <div class="grid g4" style="margin-top:28px">
+      <div class="card"><div class="num">补 01</div><h3>控制论</h3><p style="font-size:13px">网站不是文章堆叠，而是反馈系统：投递数据 → 面试反馈 → 案例修订 → 再投递。没有反馈的“准备”不算进度。</p></div>
+      <div class="card"><div class="num">补 02</div><h3>约束理论 TOC</h3><p style="font-size:13px">系统吞吐由最窄处决定。当前瓶颈不是工具数量，是“3 个可投递案例 + 真实回复率”。先打通瓶颈，再加自动化。</p></div>
+      <div class="card"><div class="num">补 03</div><h3>信号 / 噪声</h3><p style="font-size:13px">Stars、漂亮 Demo、AI 自评都是噪声；面试邀请、法规条款、运行日志才是信号。网站只展示能改变决策的信息。</p></div>
+      <div class="card"><div class="num">补 04</div><h3>系统动力学延迟</h3><p style="font-size:13px">投递到回复有延迟。用 90 天窗口看结果，别用一周情绪调整方向，也别在延迟期疯狂加项目。</p></div>
+    </div>
+
+    <div class="table-wrap" style="margin-top:28px">
+      <table>
+        <thead><tr><th>模型</th><th>本网站的核对结论</th><th>落点</th></tr></thead>
+        <tbody id="modelBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="deai">
+  <div class="wrap">
+    <div class="kicker">09 / 去 AI 味五轮优化</div>
+    <h2>真人做的网站为什么没有 AI 感</h2>
+    <p class="muted" style="max-width:820px;margin-top:16px">可追溯的参考方向：Apple Human Interface Guidelines 的清晰与克制、GitHub Primer 的层级与可访问性、Radix/shadcn 的组件语义与状态透明。这里没有逐条核验“GitHub 前 50”，所以不声称覆盖前 50。</p>
+
+    <div class="strip">
+      <figure><img src="assets/cockpit-concept.jpg" alt="座舱概念视觉"><figcaption>概念视觉 · 驾驶舱：实体控制与克制显示，非真实车型界面</figcaption></figure>
+      <figure><img src="assets/industrial-hmi-concept.jpg" alt="工业 HMI 概念视觉"><figcaption>概念视觉 · 工业 HMI：单一异常态高亮与急停，非真实产线截图</figcaption></figure>
+      <figure><img src="assets/review-desk-concept.jpg" alt="设计评审静物概念视觉"><figcaption>概念视觉 · 评审台：纸面线框与人工标注，非项目实测图</figcaption></figure>
+    </div>
+
+    <div class="grid g2" style="margin-top:36px">
+      <div class="card"><div class="num">Round 1</div><h3>删掉模板感</h3><p style="font-size:13px">移除紫色渐变、玻璃拟态、表情符号与“赋能/闭环”空话；改用石墨＋琥珀的编辑部式配色、系统字体与细线分隔。</p></div>
+      <div class="card"><div class="num">Round 2</div><h3>换成可核数字</h3><p style="font-size:13px">加入检索日期、Stars、提交日期、许可证、评分维度与状态标签。每个数字都能回到来源，不用“很多/领先/强大”。</p></div>
+      <div class="card"><div class="num">Round 3</div><h3>诚实标注边界</h3><p style="font-size:13px">把“实测通过 / 文档可见 / 待复现”分开；视频因生成额度中断未产出，页面只用 CSS 功能动效，不伪造截图。</p></div>
+      <div class="card"><div class="num">Round 4</div><h3>重建视觉层级</h3><p style="font-size:13px">非对称栅格、真实概念摄影、中文图解保留英文控件名；长内容用目录、表格、折叠面板降低扫描成本。</p></div>
+      <div class="card"><div class="num">Round 5</div><h3>动效只服务理解</h3><p style="font-size:13px">只保留进度条、悬停、面板切换与 reduced-motion 支持；不做装饰性循环动画，不抢内容注意力。</p></div>
+      <div class="card"><div class="num">人工判断</div><h3>没有“AI 总结腔”</h3><p style="font-size:13px">结论写成可行动的句子：做什么、不做什么、怎么验证。保留限制与坏消息，不把不确定包装成确定。</p></div>
+    </div>
+
+    <div class="callout">
+      <strong>当前交付状态</strong>
+      <p style="margin:10px 0 0">本地 HTML 已生成，可直接打开查看。当前环境无法执行版本控制与部署命令，因此<strong>尚未上传到 Git，也没有公开链接</strong>。三张图片为已落盘的概念视觉；原计划的动态镜头因生成额度中断未产出，页面改以功能动效表达，不使用伪造截图。</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>主要来源</b>（均为一手或可核验来源）：<br>
+    · 工信部 GB 47955—2026 发布信息：<a href="https://www.miit.gov.cn/jgsj/zbys/qcgy/art/2026/art_7bcb480b0db5432f8542157a9fc12841.html">miit.gov.cn</a><br>
+    · Euro NCAP 2026 physical controls：<a href="https://www.euroncap.com/press-media/buttons-are-back-for-basic-functions-euro-ncap-confirms-in-testing">euroncap.com</a><br>
+    · LangGraph persistence：<a href="https://docs.langchain.com/oss/python/langgraph/persistence">docs.langchain.com</a><br>
+    · GitHub API 仓库元数据检索：2026-12-14，20 个仓库均为非归档状态。</p>
+    <p>声明：本页是多维度参考与机制示意，AI 输出存在概率性局限；法规与评级以原文为准；最终决策由您本人做出。</p>
+    <p class="mono">HMI Opportunity Lab · local build · 2026-12-14</p>
+  </div>
+</footer>
+
+<script>
+const P = [
+{r:1,n:"LangGraph",repo:"langchain-ai/langgraph",stars:"46,270",push:"12-13",lic:"MIT",br:"main",f:18,c:27,t:19,m:9,total:91,tag:"top runtime",role:"状态机 + 检查点恢复",mech:"节点/边定义执行顺序；checkpointer 以 thread_id 保存状态快照，支持中断续跑与时间旅行；store 保存跨线程记忆。",borrow:"把评审拆成读取需求→生成候选→规则打分→人工确认→归档，失败只重跑当前节点。",ev:"README.md；官方 persistence 文档；本地 research-src/langgraph",st:"源码/文档可见",stc:"ok",run:"本地 Python 进程",inf:"可接本地 3080 或远程 API",hand:"状态快照 + thread_id",store:"内存 / SQLite / PostgreSQL",mode:"手动指定模型；图层编排多智能体",flow:["读取需求","生成候选","规则打分","人工确认","归档"],cmd:"pip install langgraph langchain-core"},
+{r:2,n:"n8n",repo:"n8n-io/n8n",stars:"214,038",push:"12-13",lic:"NOASSERTION",br:"master",f:18,c:28,t:17,m:8,total:89,tag:"top runtime client",role:"可视化自动化编排",mech:"节点式工作流，触发器→动作→条件分支；自带执行记录、重试与凭证管理；可自托管。",borrow:"把评审规则做成可复用节点；人工审批放在最终节点前，失败节点可单独 retry。",ev:"README.md；本地 research-src/n8n 稀疏检出",st:"源码可见；执行待复现",stc:"warn",run:"自托管 Node 服务",inf:"节点调用本地或云端模型 API",hand:"工作流上下文 + 执行 ID",store:"本地/数据库执行记录",mode:"节点按配置调用模型；可做条件路由",flow:["触发","节点执行","条件分支","人工审批","归档"],cmd:"npx n8n start"},
+{r:3,n:"Langflow",repo:"langflow-ai/langflow",stars:"157,253",push:"12-13",lic:"MIT",br:"main",f:17,c:27,t:16,m:9,total:87,tag:"top client",role:"可视化 LLM 流程搭建",mech:"拖拽组件组成 RAG/Agent 流程；支持本地与远程模型配置，组件日志可追踪。",borrow:"快速把评分卡组件化，比较不同提示词与模型在同一 flow 上的表现。",ev:"README.md；本地 research-src/langflow 稀疏检出",st:"源码可见；运行待复现",stc:"warn",run:"本地 Web 服务",inf:"本地 3080 或远程模型可配置",hand:"flow 组件间传递消息",store:"应用数据库 + 本地文件",mode:"手动切换模型为主",flow:["输入组件","提示模板","模型节点","打分组件","输出"],cmd:"pip install langflow && langflow run"},
+{r:4,n:"Temporal",repo:"temporalio/temporal",stars:"25,047",push:"12-13",lic:"MIT",br:"main",f:14,c:28,t:20,m:9,total:85,tag:"runtime",role:"持久化执行引擎",mech:"Workflow/Activity 分离，失败自动重试，signal 接收人工输入，事件历史可审计。",borrow:"当任务跨天、跨人、跨服务时，用 durable execution 保证不重复执行。",ev:"GitHub 元数据 + 官方文档入口",st:"文档可见；未本地试跑",stc:"warn",run:"服务端集群/本地 dev server",inf:"Activity 中调用模型",hand:"signal / query + 事件历史",store:"持久化事件库",mode:"与模型选择解耦",flow:["Workflow","Activity","重试","人工 signal","完成"],cmd:"temporal server start-dev"},
+{r:5,n:"Dify",repo:"langgenius/dify",stars:"162,973",push:"12-13",lic:"NOASSERTION",br:"main",f:17,c:25,t:16,m:8,total:83,tag:"client runtime",role:"LLM 应用平台",mech:"工作流编排、RAG 知识库、Agent 与应用发布一体化，带日志与标注。",borrow:"把评审标准做成知识库，候选方案作为变量进入工作流。",ev:"GitHub 元数据 + 官方仓库文档",st:"文档可见；未本地试跑",stc:"warn",run:"自托管服务",inf:"多模型供应商配置",hand:"应用变量与节点输出",store:"平台数据库",mode:"按应用配置模型",flow:["知识库","工作流","模型节点","标注","发布"],cmd:"docker compose up -d"},
+{r:6,n:"OpenHands",repo:"OpenHands/OpenHands",stars:"95,474",push:"12-13",lic:"MIT",br:"main",f:16,c:25,t:17,m:9,total:81,tag:"agent runtime",role:"软件任务智能体",mech:"事件流驱动，运行时沙箱执行代码，支持人与 agent 交互与恢复。",borrow:"把“代码执行/验证”作为独立 runtime，而不是混在对话里。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地/容器 runtime",inf:"配置 LLM 供应商",hand:"事件流 + 用户消息",store:"会话与事件日志",mode:"多智能体/单 agent 可配",flow:["任务","规划","执行","验证","人工介入"],cmd:"pip install openhands-ai"},
+{r:7,n:"browser-use",repo:"browser-use/browser-use",stars:"123,369",push:"12-12",lic:"MIT",br:"main",f:15,c:25,t:16,m:9,total:79,tag:"agent",role:"浏览器操作智能体",mech:"把页面元素转为可操作表示，由 agent 执行点击/输入/提取并保留步骤。",borrow:"用于抓取公开评测页面与车型评分，记录每一步来源 URL。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地 Python + 浏览器",inf:"外部 LLM API 或本地模型",hand:"步骤列表 + DOM 状态",store:"本地会话",mode:"单 agent 为主",flow:["目标","页面感知","动作","校验","结果"],cmd:"pip install browser-use"},
+{r:8,n:"Agent Framework",repo:"microsoft/agent-framework",stars:"325",push:"12-13",lic:"MIT",br:"main",f:15,c:26,t:17,m:9,total:78,tag:"agent runtime",role:"多智能体编排框架",mech:"提供顺序、并发、交接等编排模式与检查点；替代已归档的 microsoft/autogen 方向。",borrow:"研究不同交接拓扑，避免把所有任务塞进一个 agent。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地 Python/.NET",inf:"多模型供应商",hand:"交接消息 + 共享状态",store:"检查点存储",mode:"多智能体协作",flow:["协调器","子代理A","子代理B","汇总","人工校验"],cmd:"pip install agent-framework"},
+{r:9,n:"CrewAI",repo:"crewAIInc/crewAI",stars:"61,824",push:"12-12",lic:"MIT",br:"main",f:15,c:24,t:15,m:9,total:77,tag:"agent",role:"角色化智能体团队",mech:"Crew 由角色、任务、工具组成；Flow 管理状态与条件分支。",borrow:"把评审拆成安全审查员、交互审查员、验证工程师三种角色。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地 Python",inf:"多 LLM 供应商",hand:"任务输出传递给下一角色",store:"本地/平台记忆",mode:"多智能体角色协作",flow:["角色定义","任务分配","执行","交接","报告"],cmd:"pip install crewai"},
+{r:10,n:"AG2",repo:"ag2ai/ag2",stars:"5,124",push:"12-13",lic:"Apache-2.0",br:"main",f:14,c:24,t:15,m:9,total:76,tag:"agent",role:"对话式多智能体框架",mech:"AutoGen 后继项目，支持群聊、工具调用、人类参与与代码执行。",borrow:"用多模型互相拷问做对抗式评审，而不是单模型自评。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地 Python",inf:"OpenAI 兼容/多供应商",hand:"群聊消息",store:"会话历史",mode:"多模型交叉校验",flow:["主持","模型A","模型B","人类裁判","结论"],cmd:"pip install ag2"},
+{r:11,n:"Activepieces",repo:"activepieces/activepieces",stars:"26,063",push:"12-13",lic:"NOASSERTION",br:"main",f:14,c:23,t:14,m:8,total:74,tag:"client",role:"自动化集成平台",mech:"Pieces 作为可复用动作块，支持自托管与连接大量 SaaS。",borrow:"把“投递记录 → 面试反馈 → 案例更新”做成自动台账。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"自托管服务",inf:"可调用 AI piece",hand:"piece 输入输出",store:"平台数据库",mode:"按 piece 配置",flow:["触发","Piece","条件","人工确认","台账"],cmd:"docker compose up -d"},
+{r:12,n:"Cherry Studio",repo:"CherryHQ/cherry-studio",stars:"54,395",push:"12-13",lic:"AGPL-3.0",br:"main",f:13,c:23,t:14,m:9,total:73,tag:"client",role:"多模型桌面客户端",mech:"统一管理多家模型供应商、知识库与助手，桌面端运行。",borrow:"观察它如何呈现模型配置与来源，作为工作台 UI 参考。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地桌面应用",inf:"远程模型为主，可接兼容端点",hand:"助手与知识库",store:"本地数据库",mode:"手动切换模型",flow:["模型配置","知识库","助手","对话","导出"],cmd:"brew install --cask cherry-studio"},
+{r:13,n:"Continue",repo:"continuedev/continue",stars:"36,669",push:"12-09",lic:"Apache-2.0",br:"main",f:14,c:24,t:14,m:9,total:72,tag:"client",role:"IDE 内 AI 工作流",mech:"通过配置连接本地/远程模型，规则与上下文可版本化，支持自定义 slash 命令。",borrow:"把 HMI 评审规则写成可版本化配置，而不是散落在提示词里。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"IDE 扩展本地运行",inf:"本地/远程模型配置",hand:"上下文提供者",store:"本地配置与规则文件",mode:"按配置选模型",flow:["规则配置","上下文","模型","编辑","验证"],cmd:"code --install-extension continue.continue"},
+{r:14,n:"Cline",repo:"cline/cline",stars:"72,222",push:"12-13",lic:"Apache-2.0",br:"main",f:14,c:23,t:15,m:9,total:71,tag:"agent client",role:"自主编码智能体",mech:"Plan/Act 模式，逐步请求权限，执行终端命令与文件修改并可回滚。",borrow:"借鉴“每步请求确认 + 可回滚”的人机交接方式。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"IDE 扩展本地运行",inf:"多模型供应商",hand:"计划/动作 + 用户批准",store:"本地任务历史",mode:"手动选模型",flow:["计划","用户批准","执行","检查","回滚"],cmd:"code --install-extension cline.cline"},
+{r:15,n:"ComfyUI",repo:"Comfy-Org/ComfyUI",stars:"151,157",push:"12-13",lic:"GPL-3.0",br:"master",f:12,c:22,t:14,m:8,total:70,tag:"client",role:"节点式生成工作流",mech:"节点图组织模型、采样与输出，工作流可保存复用，本地运行为主。",borrow:"节点图表达“状态→动效→反馈”的映射，适合做动效意图说明。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地 Python 服务",inf:"本地模型为主",hand:"节点输出张量/文件",store:"本地输出目录",mode:"本地模型手动选择",flow:["加载模型","节点编排","生成","预览","保存"],cmd:"pip install comfyui"},
+{r:16,n:"Open WebUI",repo:"open-webui/open-webui",stars:"160,965",push:"12-13",lic:"NOASSERTION",br:"main",f:12,c:22,t:14,m:8,total:69,tag:"client",role:"自托管模型界面",mech:"Web 界面连接 Ollama/OpenAI 兼容 API，支持管道、函数调用与文档上传。",borrow:"作为本地 3080 DeepSeek 的统一入口参考。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"自托管 Web 服务",inf:"本地 Ollama / 远程兼容 API",hand:"对话上下文",store:"平台数据库",mode:"手动切换模型",flow:["上传文档","选择模型","对话","工具调用","导出"],cmd:"docker run -d -p 3000:8080 ghcr.io/open-webui/open-webui:main"},
+{r:17,n:"AnythingLLM",repo:"Mintplex-Labs/anything-llm",stars:"69,178",push:"12-11",lic:"MIT",br:"master",f:12,c:22,t:14,m:8,total:67,tag:"client",role:"文档知识库工作台",mech:"工作区隔离文档、嵌入与聊天，支持多模型与桌面端。",borrow:"把法规与标准原文放进独立工作区，确保引用可追溯。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"自托管/桌面端",inf:"多模型供应商",hand:"工作区上下文",store:"本地向量库/数据库",mode:"手动配置模型",flow:["文档","向量化","检索","回答","引用"],cmd:"docker run -d -p 3001:3001 mintplexlabs/anythingllm"},
+{r:18,n:"Skyvern",repo:"Skyvern-AI/skyvern",stars:"23,666",push:"12-13",lic:"AGPL-3.0",br:"main",f:12,c:23,t:15,m:8,total:66,tag:"agent",role:"视觉驱动浏览器自动化",mech:"用视觉模型理解页面并操作，适合非结构化界面，带任务状态。",borrow:"采集没有稳定 API 的公开页面时作兜底，但必须记录来源。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"自托管服务",inf:"视觉 LLM",hand:"任务状态机",store:"服务端数据库",mode:"模型由配置决定",flow:["目标","视觉理解","操作","校验","状态保存"],cmd:"pip install skyvern"},
+{r:19,n:"Sim",repo:"simstudioai/sim",stars:"30,315",push:"12-13",lic:"Apache-2.0",br:"main",f:12,c:23,t:14,m:8,total:65,tag:"client agent",role:"可视化智能体工作流",mech:"画布式搭建 agent 工作流，支持工具、循环与人工输入节点。",borrow:"把多智能体交接画成可视化画布，便于审查责任边界。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"自托管 Web 服务",inf:"多模型供应商",hand:"画布节点连接",store:"平台数据库",mode:"按节点配置模型",flow:["节点画布","工具","循环","人工输入","运行"],cmd:"docker compose up -d"},
+{r:20,n:"Goose",repo:"aaif-goose/goose",stars:"57,599",push:"12-11",lic:"Apache-2.0",br:"main",f:12,c:23,t:14,m:9,total:63,tag:"client agent",role:"可扩展本地智能体",mech:"本地运行的 agent，通过 extensions 连接工具与模型，强调隐私与可控。",borrow:"研究扩展机制，把 HMI 评审工具做成可插拔扩展。",ev:"GitHub 元数据 + README",st:"文档可见；未本地试跑",stc:"warn",run:"本地 CLI/桌面",inf:"多模型供应商",hand:"扩展调用结果",store:"本地会话",mode:"配置切换模型",flow:["指令","扩展选择","工具执行","结果","人工确认"],cmd:"pip install goose-ai"}
+];
+
+const risks=[
+["信息过载型分析瘫痪","情报任务取消；只在有具体岗位或公司要验证时临时搜索，每天 2 小时改为改作品集或投递。"],
+["完美主义作品集陷阱","硬截止：本周五前发出 3 个可投递案例；先做够用版，面试反馈后再迭代。"],
+["城市选择过度优化","成都与重庆同时各投 5–8 个岗位，用真实回复率决定重心。"],
+["薪酬锚定过高","拆两层：能进体系的岗位先投，理想薪资岗位并行作为加分项。"],
+["沉没成本绑定游戏经验","开场写“我能解决座舱交互的什么问题”，游戏经验只放可迁移部分。"],
+["全有或全无转型思维","接受中间态：供应商岗、车载外包、游戏公司车载项目都算有效过渡。"],
+["工具跳跃症","本月只深挖一个工具做出完整案例，其他进入“以后再看”。"],
+["确认偏误","每次看招聘强制记录一条对我不利的信息，每周复盘反面数据。"],
+["并行项目精力分散","当前唯一主线是 HMI 作品集案例，其他暂停或降级到周末。"],
+["外部验证依赖","用投递数量 + 面试反馈替代“准备程度感觉”。"],
+["年龄时间焦虑放大","把“30 岁窗口”改写成“还有 2–3 年系统转型”，用 90 天看进展。"],
+["低估量产流程与组织经验","案例主动写硬件限制、跨部门协作、版本迭代；面试主动问流程。"],
+["机会成本恐惧 FOMO","新工具出现先问是否比当前主线优先，不是就记下下周再看。"],
+["短期可量化 vs 长期积累错位","每天做一个不可见进度动作，如写交互说明或整理面试复盘。"],
+["自我叙事固化","标题改为问题导向：“座舱场景里的状态切换与反馈”，不讲“游戏转 HMI”。"],
+["风险规避伪装成准备","硬指标：3 个案例 + 简历更新完毕即开始投递，不再优化。"],
+["比较对象错位","对标同样从游戏/互联网转 HMI 的人，而不是车企资深设计师。"],
+["AI 能力高估","AI 生成部分标注“AI 辅助 + 人工决策”，面试讲为什么处理约束。"],
+["目标漂移","唯一优先级贴在显眼处：本月完成并投递 3 个 HMI 案例。"],
+["负面自我对话闭环","“还没准备好”出现时立刻做一个最小行动，用行动打断循环。"]
+];
+
+const models=[
+["第一性原理","把大屏vs实体键拆回安全与操作约束，不跟惯例。","法规条款 + 样题约束"],
+["系统思维","工作流必须画出反馈回路与延迟，不做单次对话。","分支演示 + 控制论补充"],
+["概率思维","投递看回复率与胜率，不看感觉。","投递台账"],
+["复利思维","可复用的评审规则与案例比一次性产出更值钱。","Eval 资产化"],
+["逆向思维","先想怎么搞砸：超时、幻觉、退回、重复执行。","三分支状态机"],
+["二阶思维","自动评分可能带来指标作弊，需人工校准裁判。","人工审批门"],
+["机会成本","只保留一个主线，其他降级。","目标漂移风险"],
+["边际思维","先优化瓶颈节点，不平均用力。","TOC 补充"],
+["均值回归","一次面试失败不代表长期水平。","90 天窗口"],
+["帕累托法则","20% 的高价值约束决定 80% 的评审质量。","评分卡优先项"],
+["奥卡姆剃刀","未实测就少假设，不堆项目。","证据边界"],
+["证实偏差","强制记录反面招聘信息与失败案例。","风险 #8"],
+["认知偏误清单","警惕沉没成本、锚定、FOMO。","风险 #4/#5/#13"],
+["峰终定律","案例结尾给清晰回归报告，开头给问题定义。","网站叙事结构"],
+["福格行为模型","投递动作要有明确触发与低门槛。","最小行动"],
+["心智模型","地图不是疆域：AI 输出不等于真实量产。","待复现标注"],
+["能力圈","只承诺能做的安全约束与交互验证。","面试承诺边界"],
+["囚徒困境","工具/方向攀比导致集体更差，按主线行动。","暂停并行项目"],
+["代理问题","AI 生成的结论是代理输出，必须由人复核。","人工裁判"],
+["反脆弱","把失败注入测试，让流程从退回中变强。","超时/退回演练"]
+];
+
+const branches={
+normal:{title:"正常执行",desc:"同一份脱敏样本进入评审图，所有节点成功完成，产物写入带版本号的交付目录。",steps:["输入脱敏","生成候选","规则打分","人工确认","交付留痕"],state:"STATE: completed · thread=t1",out:"输出：问题清单 12 条、证据引用 18 处、修复建议 8 条、回归报告 1 份。所有条目带来源编号。"},
+timeout:{title:"模型超时",desc:"远程模型在“规则打分”节点超时。检查点保留已完成节点，恢复时只重跑失败节点。",steps:["输入脱敏","生成候选","超时中断","保留断点","从断点续跑"],state:"STATE: interrupted → resumed · checkpoint=3",out:"输出：checkpoint 3 可读；重复执行的已完成节点数 = 0；耗时与模型名写入日志。注意：此为机制示意，未实测。"},
+rollback:{title:"人工退回",desc:"人工复核认为“告警确认”评分过重，退回该节点；撤销该节点及其下游，上游产物保留。",steps:["输入脱敏","生成候选","人工退回","撤销该步","重跑并去重"],state:"STATE: rolled_back → rerun · version=+1",out:"输出：上游产物哈希不变；新版本不覆盖旧版；人工修改原因写入记录；此为机制示意，未实测。"}
+};
+
+function renderProjects(filter){
+  const box=document.getElementById('projects');
+  const list=P.filter(p=>filter==='all'||(filter==='top'&&p.r<=3)||(filter==='runtime'&&p.tag.includes('runtime'))||(filter==='client'&&p.tag.includes('client'))||(filter==='agent'&&p.tag.includes('agent')));
+  box.innerHTML=list.map(p=>`
+    <article class="proj">
+      <div class="head"><div><div class="name">${p.r}. ${p.n}</div><div class="meta">${p.repo} · ★ ${p.stars} · pushed ${p.push} · ${p.lic} · ${p.br}</div></div><div class="badge ${p.stc}">${p.st}</div></div>
+      <div class="desc"><b>${p.role}</b><br>${p.mech}</div>
+      <div class="kv"><span>客户端运行</span><span>${p.run}</span><span>推理发生</span><span>${p.inf}</span><span>智能体交接</span><span>${p.hand}</span><span>原始数据/产物</span><span>${p.store}</span><span>模型选择</span><span>${p.mode}</span></div>
+      <div class="flow">${p.flow.map((x,i)=>`<span class="node">${x}</span>${i<p.flow.length-1?'<span class="arw">→</span>':''}`).join('')}</div>
+      <div class="borrow"><b>可借用：</b>${p.borrow}</div>
+      <div class="src"><b>证据：</b>${p.ev} · <a href="https://github.com/${p.repo}" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div>
+      <button class="copy" data-cmd="${p.cmd}">复制试跑指令</button>
+    </article>`).join('');
+  document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{
+    const done=()=>{b.classList.add('ok');b.textContent='已复制 ✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='复制试跑指令'},1400)};
+    const fail=()=>{b.classList.add('fail');b.textContent='请手动选择命令';setTimeout(()=>{b.classList.remove('fail');b.textContent='复制试跑指令'},2200)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(b.dataset.cmd).then(done,fail)}else{fail()}
+  });
+}
+function renderRank(){
+  document.getElementById('rankBody').innerHTML=P.map(p=>`<tr><td class="rank">${String(p.r).padStart(2,'0')}</td><td><a href="https://github.com/${p.repo}" target="_blank" rel="noopener">${p.n}</a><div class="muted" style="font-size:11px">${p.repo}</div></td><td>${p.f}<div class="bar"><i style="width:${p.f/40*100}%"></i></div></td><td>${p.c}<div class="bar"><i style="width:${p.c/30*100}%"></i></div></td><td>${p.t}<div class="bar"><i style="width:${p.t/20*100}%"></i></div></td><td>${p.m}<div class="bar"><i style="width:${p.m/10*100}%"></i></div></td><td class="score">${p.total}</td><td style="font-size:12px">${p.st}</td></tr>`).join('');
+}
+function renderBranch(key){
+  const b=branches[key];
+  const cur=Math.floor(b.steps.length/2);
+  document.getElementById('stage').innerHTML=`<h3>${b.title}</h3><div class="desc">${b.desc}</div><div class="ssteps">${b.steps.map((s,i)=>`<span class="sstep ${i===cur?'active':(i<cur?'done':'')}">${i===cur?'● ':(i<cur?'✓ ':'')}${s}</span>`).join('')}</div><div class="state">${b.state} · 当前节点：${b.steps[cur]}</div><div class="outbox">${b.out}</div>`;
+}
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderProjects(b.dataset.f)});
+document.getElementById('branchTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#branchTabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderBranch(b.dataset.b)});
+document.getElementById('risk-list').innerHTML=risks.map((r,i)=>`<details><summary>${String(i+1).padStart(2,'0')} · ${r[0]}</summary><div class="body"><b>解法：</b>${r[1]}</div></details>`).join('');
+document.getElementById('modelBody').innerHTML=models.map(m=>`<tr><td><b>${m[0]}</b></td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
+renderProjects('all');renderRank();renderBranch('normal');
+window.addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100;document.getElementById('progress').style.width=p+'%'});
+</script>
+</body>
+</html>
